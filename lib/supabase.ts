@@ -29,12 +29,17 @@ export function getSupabase(): SupabaseClient | null {
   return _supabase;
 }
 
-// Admin / Server client with service role key if available, else anon key
+// Server-side queries use the service role so custom-session users can be scoped safely.
 export function getSupabaseAdmin(): SupabaseClient | null {
   if (!isSupabaseConfigured()) return null;
+  if (!supabaseServiceKey) {
+    throw new Error(
+      'SUPABASE_SERVICE_ROLE_KEY wajib diisi untuk operasi database server.'
+    );
+  }
+
   if (!_supabaseAdmin) {
-    const keyToUse = supabaseServiceKey || supabaseAnonKey;
-    _supabaseAdmin = createClient(supabaseUrl, keyToUse, {
+    _supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey, {
       auth: {
         persistSession: false,
       },

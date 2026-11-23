@@ -1,17 +1,31 @@
 import { DatabaseSync } from 'node:sqlite';
 import crypto from 'node:crypto';
+import fs from 'node:fs';
 import path from 'node:path';
 import { hashPassword } from './auth';
 
-const dbDir = process.cwd();
-const dbPath = path.join(dbDir, 'joblist_v2.db');
+const dbPath = path.resolve(
+  process.env.DATABASE_PATH || path.join(process.cwd(), 'joblist_v2.db')
+);
 
 let _db: DatabaseSync | null = null;
 
 export function getDb(): DatabaseSync {
   if (!_db) {
-    _db = new DatabaseSync(dbPath);
-    initSchema(_db);
+    try {
+      fs.mkdirSync(path.dirname(dbPath), { recursive: true });
+      const db = new DatabaseSync(dbPath);
+      try {
+        initSchema(db);
+        _db = db;
+      } catch (error) {
+        db.close();
+        throw error;
+      }
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : String(error);
+      throw new Error(`Tidak dapat membuka database SQLite di "${dbPath}": ${detail}`);
+    }
   }
   return _db;
 }

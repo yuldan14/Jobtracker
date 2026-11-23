@@ -187,28 +187,30 @@ export async function findUserByEmail(email: string): Promise<UserRecord | null>
 
   // Try Supabase first if configured
   if (isSupabaseConfigured()) {
-    try {
-      const supabase = getSupabaseAdmin();
-      if (supabase) {
-        // EXACT SCHEMA: users(id, email, password_hash, created_at, updated_at)
-        const { data, error } = await supabase
-          .from('users')
-          .select('id, email, password_hash')
-          .eq('email', trimmed)
-          .maybeSingle();
-
-        if (data && !error) {
-          return {
-            id: String(data.id),
-            name: trimmed.split('@')[0],
-            email: data.email,
-            password_hash: data.password_hash,
-          };
-        }
-      }
-    } catch (err) {
-      console.warn('Supabase findUser failed, fallback to local DB:', err);
+    const supabase = getSupabaseAdmin();
+    if (!supabase) {
+      throw new Error('Supabase dikonfigurasi tetapi klien database tidak tersedia.');
     }
+
+    const { data, error } = await supabase
+      .from('users')
+      .select('id, email, password_hash')
+      .eq('email', trimmed)
+      .maybeSingle();
+
+    if (error) {
+      console.error('Supabase findUser failed:', error);
+      throw new Error(`Gagal memeriksa akun di Supabase: ${error.message}`);
+    }
+
+    if (!data) return null;
+
+    return {
+      id: String(data.id),
+      name: trimmed.split('@')[0],
+      email: data.email,
+      password_hash: data.password_hash,
+    };
   }
 
   // SQLite Default
@@ -242,29 +244,28 @@ export async function createUser(
 
   // If Supabase is configured
   if (isSupabaseConfigured()) {
-    try {
-      const supabase = getSupabaseAdmin();
-      if (supabase) {
-        // EXACT SCHEMA: users only has (id, email, password_hash)
-        const { error } = await supabase.from('users').insert({
-          id: newUserId,
-          email: trimmedEmail,
-          password_hash: passwordHash,
-        });
-
-        if (!error) {
-          return {
-            id: newUserId,
-            name: displayName,
-            email: trimmedEmail,
-            password_hash: passwordHash,
-          };
-        }
-        console.warn('Supabase createUser failed:', error);
-      }
-    } catch (err) {
-      console.warn('Supabase createUser exception, using local:', err);
+    const supabase = getSupabaseAdmin();
+    if (!supabase) {
+      throw new Error('Supabase dikonfigurasi tetapi klien database tidak tersedia.');
     }
+
+    const { error } = await supabase.from('users').insert({
+      id: newUserId,
+      email: trimmedEmail,
+      password_hash: passwordHash,
+    });
+
+    if (error) {
+      console.error('Supabase createUser failed:', error);
+      throw new Error(`Gagal menyimpan akun ke Supabase: ${error.message}`);
+    }
+
+    return {
+      id: newUserId,
+      name: displayName,
+      email: trimmedEmail,
+      password_hash: passwordHash,
+    };
   }
 
   // Fallback / SQLite

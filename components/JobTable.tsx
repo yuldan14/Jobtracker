@@ -447,6 +447,17 @@ export default function JobTable({
                                   <ArrowTopRightOnSquareIcon className="w-3.5 h-3.5" />
                                 </a>
                               )}
+                              {job.cv_url && (
+                                <a
+                                  href={job.cv_url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition"
+                                  title="Buka CV"
+                                >
+                                  CV
+                                </a>
+                              )}
                             </div>
                             {job.notes && (
                               <p className="text-[11px] text-slate-400 truncate max-w-[200px]" title={job.notes}>

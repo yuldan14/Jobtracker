@@ -88,6 +88,13 @@ function initSchema(db: DatabaseSync) {
     CREATE INDEX IF NOT EXISTS idx_applications_applied_date ON job_applications(applied_date);
   `);
 
+  const applicationColumns = db.prepare('PRAGMA table_info(job_applications)').all() as Array<{
+    name: string;
+  }>;
+  if (!applicationColumns.some((column) => column.name === 'cv_url')) {
+    db.exec('ALTER TABLE job_applications ADD COLUMN cv_url TEXT');
+  }
+
   // Seed default demo user if users table is empty
   const userCount = db.prepare('SELECT count(*) as count FROM users').get() as { count: number };
   if (userCount.count === 0) {

@@ -32,6 +32,7 @@ export interface JobRecord {
   work_model: string;
   job_source: string;
   job_url: string;
+  cv_url: string;
   applied_date: string;
   current_status: string;
   salary_expectation: number | null;
@@ -54,6 +55,7 @@ export interface JobInput {
   work_model?: string | null;
   job_source?: string | null;
   job_url?: string | null;
+  cv_url?: string | null;
   applied_date?: string;
   current_status?: string;
   salary_expectation?: number | null;
@@ -68,6 +70,7 @@ export type JobUpdateInput = Partial<
     | 'work_model'
     | 'job_source'
     | 'job_url'
+    | 'cv_url'
     | 'applied_date'
     | 'current_status'
     | 'salary_expectation'
@@ -130,6 +133,7 @@ export function validateJobPayload(
   for (const [value, label] of [
     [company?.website_url, 'Situs perusahaan'],
     [body.job_url, 'Tautan lowongan'],
+    [body.cv_url, 'Tautan CV'],
   ] as Array<[unknown, string]>) {
     if (value !== undefined && value !== null && typeof value !== 'string') {
       return `${label} harus berupa teks.`;
@@ -305,6 +309,7 @@ export async function getJobsForUser(
             work_model,
             job_source,
             job_url,
+            cv_url,
             applied_date,
             current_status,
             salary_expectation,
@@ -338,6 +343,7 @@ export async function getJobsForUser(
             work_model: string;
             job_source: string;
             job_url: string;
+            cv_url: string | null;
             applied_date: string;
             current_status: string;
             salary_expectation: number | null;
@@ -366,6 +372,7 @@ export async function getJobsForUser(
             work_model: row.work_model || 'On-site',
             job_source: row.job_source || 'Lainnya',
             job_url: row.job_url || '',
+            cv_url: row.cv_url || '',
             applied_date: row.applied_date,
             current_status: row.current_status || 'Applied',
             salary_expectation:
@@ -410,6 +417,7 @@ export async function getJobsForUser(
       j.work_model,
       j.job_source,
       j.job_url,
+      j.cv_url,
       j.applied_date,
       j.current_status,
       j.salary_expectation,
@@ -514,6 +522,7 @@ export async function createJobForUser(
             work_model: data.work_model || 'On-site',
             job_source: data.job_source || 'LinkedIn',
             job_url: data.job_url || null,
+            cv_url: data.cv_url || null,
             applied_date: appliedDate,
             current_status: statusToSet,
             salary_expectation: data.salary_expectation ?? null,
@@ -596,8 +605,8 @@ export async function createJobForUser(
       INSERT INTO job_applications (
         id, user_id, company_id, position_title, employment_type,
         work_model, job_source, job_url, applied_date, current_status,
-        salary_expectation, notes
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        salary_expectation, notes, cv_url
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).run(
       newJobId,
       userId,
@@ -610,7 +619,8 @@ export async function createJobForUser(
       appliedDate,
       statusToSet,
       data.salary_expectation ?? null,
-      data.notes || null
+      data.notes || null,
+      data.cv_url || null
     );
 
     db.prepare(`
@@ -643,6 +653,7 @@ export async function createJobForUser(
     work_model: data.work_model || 'On-site',
     job_source: data.job_source || 'LinkedIn',
     job_url: data.job_url || '',
+    cv_url: data.cv_url || '',
     applied_date: appliedDate,
     current_status: statusToSet,
     salary_expectation: data.salary_expectation ?? null,
@@ -722,6 +733,7 @@ export async function updateJobForUser(
         if (data.work_model !== undefined) updatePayload.work_model = data.work_model;
         if (data.job_source !== undefined) updatePayload.job_source = data.job_source;
         if (data.job_url !== undefined) updatePayload.job_url = data.job_url;
+        if (data.cv_url !== undefined) updatePayload.cv_url = data.cv_url;
         if (data.applied_date !== undefined) updatePayload.applied_date = data.applied_date;
         if (data.current_status !== undefined) updatePayload.current_status = data.current_status;
         if (data.salary_expectation !== undefined) updatePayload.salary_expectation = data.salary_expectation;
@@ -814,6 +826,7 @@ export async function updateJobForUser(
       ['work_model', 'work_model'],
       ['job_source', 'job_source'],
       ['job_url', 'job_url'],
+      ['cv_url', 'cv_url'],
       ['applied_date', 'applied_date'],
       ['current_status', 'current_status'],
       ['salary_expectation', 'salary_expectation'],

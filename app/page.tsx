@@ -7,6 +7,7 @@ import BottomNav, { ActiveTab } from '@/components/BottomNav';
 import PieChart, { JobStats } from '@/components/PieChart';
 import JobTable from '@/components/JobTable';
 import JobModal, { JobApplication } from '@/components/JobModal';
+import ApplicationTrendChart from '@/components/ApplicationTrendChart';
 
 interface User {
   id: string;
@@ -211,6 +212,7 @@ export default function Home() {
               onAddJob={openAddModal}
               onLoadSample={jobs.length === 0 ? handleLoadSample : undefined}
             />
+            <ApplicationTrendChart jobs={jobs} />
           </div>
         )}
 
